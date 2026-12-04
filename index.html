@@ -226,14 +226,34 @@ figcaption{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
 .rig-list li{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);color:#c9c8cc;font-size:14px}
 .rig-list b{color:var(--text)}
 .next{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-/* Hover: artwork lifts and catches the accent */
+/* Hover: artwork lifts, brightens and catches the accent */
 @media (hover:hover) and (pointer:fine){
-  .art-grid img,.shot-grid img,.ui-grid img,.ui-hero img,.wide-grid img,.icon-row img,.phone video,.reel{transition:transform .5s var(--ease),border-color .3s,box-shadow .4s}
-  .art-grid img:hover,.shot-grid img:hover,.ui-grid img:hover,.ui-hero img:hover,.wide-grid img:hover,.icon-row img:hover,.phone video:hover{transform:translateY(-5px);border-color:var(--accent-line);box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 0 1px var(--accent-line)}
-  .reel:hover{border-color:var(--accent-line);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .rig-list li,.facts div,.xp{transition:border-color .3s,background .3s,transform .4s var(--ease)}
-  .rig-list li:hover,.facts div:hover,.xp:hover{border-color:var(--accent-line);background:rgba(217,255,112,.04);transform:translateY(-2px)}
+  .art-grid img,.shot-grid img,.ui-grid img,.ui-hero img,.wide-grid img,.icon-row img,.phone video,.reel{transition:transform .55s var(--ease),border-color .3s,box-shadow .45s,filter .45s}
+  .art-grid img:hover,.shot-grid img:hover,.ui-grid img:hover,.ui-hero img:hover,.wide-grid img:hover,.icon-row img:hover,.phone video:hover{transform:translateY(-6px) scale(1.015);filter:brightness(1.07) saturate(1.05);border-color:var(--accent-line);box-shadow:0 24px 50px rgba(0,0,0,.55),0 0 0 1px var(--accent-line),0 0 36px rgba(217,255,112,.10)}
+  figcaption{transition:color .3s,transform .4s var(--ease)}
+  figure:hover figcaption{color:var(--accent);transform:translateY(-2px)}
+  .reel:hover{transform:translateY(-4px);border-color:var(--accent-line);box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px var(--accent-line),0 0 44px rgba(217,255,112,.10)}
+  .reel video{transition:transform .9s var(--ease)}
+  .reel:not(.started):hover video{transform:scale(1.03)}
+  .rig-list li,.facts div,.xp{transition:border-color .3s,background .3s,transform .4s var(--ease),box-shadow .4s}
+  .rig-list li:hover,.facts div:hover,.xp:hover{border-color:var(--accent-line);background:rgba(217,255,112,.04);transform:translateY(-3px);box-shadow:inset 3px 0 0 var(--accent),0 14px 30px rgba(0,0,0,.35)}
+  .chip:hover,.subnav a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
 }
+/* Big centre play button on the rig showreels */
+.reel{position:relative}
+.reel .play{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;padding:0;
+  background:radial-gradient(circle at center,rgba(0,0,0,.08),rgba(0,0,0,.5));cursor:pointer;transition:opacity .35s,visibility .35s}
+.reel .play .pb{display:grid;place-items:center;width:clamp(64px,11vw,96px);aspect-ratio:1;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  animation:ring 2.4s infinite;transition:transform .45s var(--ease)}
+.reel .play svg{width:36%;height:36%;margin-left:9%;fill:currentColor}
+.reel .play .pl{font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;padding:8px 14px;border-radius:999px;
+  background:rgba(10,11,13,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .3s,color .3s}
+.reel .play:hover .pb,.reel .play:focus-visible .pb{transform:scale(1.12)}
+.reel .play:hover .pl,.reel .play:focus-visible .pl{background:var(--accent);color:var(--accent-ink)}
+.reel .play:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.reel.started .play{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes ring{0%{box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 0 rgba(217,255,112,.55)}70%,100%{box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 24px rgba(217,255,112,0)}}
+@media (prefers-reduced-motion:reduce){.reel .play .pb{animation:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}}
 
 /* About */
 .about-text p{color:#c9c8cc;margin:0 0 14px}
@@ -852,6 +872,16 @@ img[width][height]{height:auto}
 
   document.querySelectorAll('[data-hist]').forEach(b=>b.addEventListener('click',()=>history[b.dataset.hist]()));
 
+  // Big play button over the rig showreels; hidden once playing, back when the reel ends.
+  document.querySelectorAll('.reel').forEach(r=>{
+    const v=r.querySelector('video');if(!v)return;
+    const b=document.createElement('button');b.type='button';b.className='play';b.setAttribute('aria-label','Play showreel');
+    b.innerHTML='<span class="pb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></svg></span><span class="pl">Play showreel</span>';
+    r.appendChild(b);
+    b.addEventListener('click',()=>{r.classList.add('started');v.play().catch(()=>r.classList.remove('started'))});
+    v.addEventListener('play',()=>r.classList.add('started'));
+    v.addEventListener('ended',()=>r.classList.remove('started'));
+  });
   // No "Save video as" on right-click.
   document.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
 
